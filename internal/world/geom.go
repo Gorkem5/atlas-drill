@@ -58,13 +58,18 @@ func ParseCompass(s string) (Compass, bool) {
 // North is up the page (towards row 1). Exact sector boundaries (22.5 degrees
 // and friends) round clockwise, so callers that care should avoid them.
 func Bearing(a, b Point) Compass {
+	return Compass(int(math.Round(BearingDegrees(a, b)/45)) % 8)
+}
+
+// BearingDegrees is the bearing clockwise from north, 0 <= deg < 360.
+func BearingDegrees(a, b Point) float64 {
 	dx := float64(b.Col - a.Col)
 	dy := float64(a.Row - b.Row) // rows grow downwards
 	deg := math.Atan2(dx, dy) * 180 / math.Pi
 	if deg < 0 {
 		deg += 360
 	}
-	return Compass(int(math.Round(deg/45)) % 8)
+	return deg
 }
 
 // Leagues is the straight line distance between two points in leagues.
