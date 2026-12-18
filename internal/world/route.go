@@ -12,8 +12,8 @@ type pq []node
 func (q pq) Len() int            { return len(q) }
 func (q pq) Less(i, j int) bool  { return q[i].cost < q[j].cost }
 func (q pq) Swap(i, j int)       { q[i], q[j] = q[j], q[i] }
-func (q *pq) Push(x interface{}) { *q = append(*q, x.(node)) }
-func (q *pq) Pop() interface{} {
+func (q *pq) Push(x any)         { *q = append(*q, x.(node)) }
+func (q *pq) Pop() any {
 	old := *q
 	n := len(old)
 	x := old[n-1]
@@ -30,7 +30,6 @@ func (w *World) Route(a, b Point) (cost int, path []Point, ok bool) {
 	if !w.InBounds(a) || !w.InBounds(b) {
 		return 0, nil, false
 	}
-	const inf = int(^uint(0) >> 1)
 	dist := make(map[Point]int)
 	prev := make(map[Point]Point)
 	dist[a] = 0
@@ -65,7 +64,7 @@ func (w *World) Route(a, b Point) (cost int, path []Point, ok bool) {
 
 	total, found := dist[b]
 	if !found {
-		return inf, nil, false
+		return 0, nil, false
 	}
 	// walk back from b
 	for p := b; p != a; p = prev[p] {
