@@ -49,6 +49,23 @@ func TestBearing(t *testing.T) {
 	}
 }
 
+func TestParseCompass(t *testing.T) {
+	good := map[string]Compass{
+		"n": N, "NE": NE, " e ": E, "southeast": SE, "South-West": SW, "north west": NW, "west": W, "S": S,
+	}
+	for in, want := range good {
+		got, ok := ParseCompass(in)
+		if !ok || got != want {
+			t.Errorf("ParseCompass(%q) = %v %v, want %v", in, got, ok, want)
+		}
+	}
+	for _, in := range []string{"", "nort", "up", "NNE", "ne e"} {
+		if _, ok := ParseCompass(in); ok {
+			t.Errorf("%q should not parse", in)
+		}
+	}
+}
+
 func TestLeagues(t *testing.T) {
 	w := &World{LeaguesPerCell: 4}
 	got := w.Leagues(Point{0, 0}, Point{3, 4})
