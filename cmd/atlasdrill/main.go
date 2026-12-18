@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Gorkem5/atlas-drill/internal/quiz"
+	"github.com/Gorkem5/atlas-drill/internal/scores"
 	"github.com/Gorkem5/atlas-drill/internal/world"
 	"github.com/Gorkem5/atlas-drill/maps"
 )
@@ -17,8 +18,9 @@ import (
 const usage = `atlasdrill - practice reading maps of invented worlds
 
 usage:
-  atlasdrill play   [-world name | -map file] [-n 10] [-seed N] [-kinds bearing,ref,...]
+  atlasdrill play   [-world name | -map file] [-n 10] [-seed N] [-kinds bearing,ref,...] [-scores file] [-nosave]
   atlasdrill show   [-world name | -map file] [-refs]
+  atlasdrill scores [-world name] [-top 10] [-scores file]
   atlasdrill worlds
 `
 
@@ -38,6 +40,8 @@ func run(args []string, in io.Reader, out, errw io.Writer) int {
 		return cmdShow(args[1:], out, errw)
 	case "worlds":
 		return cmdWorlds(out, errw)
+	case "scores":
+		return cmdScores(args[1:], out, errw)
 	case "-h", "--help", "help":
 		fmt.Fprint(out, usage)
 		return 0
@@ -112,6 +116,8 @@ func cmdPlay(args []string, in io.Reader, out, errw io.Writer) int {
 	n := fs.Int("n", 10, "number of questions")
 	seed := fs.Int64("seed", 0, "random seed, 0 picks one from the clock")
 	kindsFlag := fs.String("kinds", "", "comma separated question kinds (default all)")
+	scoresPath := fs.String("scores", "", "scoreboard file (default in your config dir)")
+	nosave := fs.Bool("nosave", false, "don't record this round on the scoreboard")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -166,6 +172,93 @@ func cmdPlay(args []string, in io.Reader, out, errw io.Writer) int {
 
 	fmt.Fprintf(out, "%d/%d correct, %d points. Best streak %d. Rank: %s\n",
 		sess.Correct, sess.Asked, sess.Total, sess.Best, quiz.Rank(sess.Total, sess.Asked))
+
+	if *nosave {
+		return 0
+	}
+	if sess.Asked < *n {
+		fmt.Fprintln(out, "Round not finished, not saved to the scoreboard.")
+		return 0
+	}
+	saveRound(out, errw, *scoresPath, w.Name, *seed, sess)
+	return 0
+}
+
+func saveRound(out, errw io.Writer, path, worldName string, seed int64, sess quiz.Session) {
+	path, err := resolveScorePath(path)
+	if err != nil {
+		fmt.Fprintf(errw, "can't save score: %v\n", err)
+		return
+	}
+	board, err := scores.Load(path)
+	if err != nil {
+		fmt.Fprintf(errw, "can't read %s: %v\n", path, err)
+		return
+	}
+	prev, hadPrev := board.Best(worldName, sess.Asked)
+	board.Add(scores.Entry{
+		World:      worldName,
+		Score:      sess.Total,
+		Correct:    sess.Correct,
+		Asked:      sess.Asked,
+		BestStreak: sess.Best,
+		Rank:       quiz.Rank(sess.Total, sess.Asked),
+		Seed:       seed,
+		When:       time.Now().UTC(),
+	})
+	if err := board.Save(path); err != nil {
+		fmt.Fprintf(errw, "can't save score: %v\n", err)
+		return
+	}
+	if hadPrev && sess.Total > prev {
+		fmt.Fprintf(out, "New best for %d question rounds here! (old best %d)\n", sess.Asked, prev)
+	}
+}
+
+func resolveScorePath(flagVal string) (string, error) {
+	if flagVal != "" {
+		return flagVal, nil
+	}
+	return scores.DefaultPath()
+}
+
+func cmdScores(args []string, out, errw io.Writer) int {
+	fs := flag.NewFlagSet("scores", flag.ContinueOnError)
+	fs.SetOutput(errw)
+	name := fs.String("world", "", "only this built in world")
+	top := fs.Int("top", 10, "how many entries to show")
+	scoresPath := fs.String("scores", "", "scoreboard file")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	path, err := resolveScorePath(*scoresPath)
+	if err != nil {
+		fmt.Fprintln(errw, err)
+		return 1
+	}
+	board, err := scores.Load(path)
+	if err != nil {
+		fmt.Fprintf(errw, "can't read %s: %v\n", path, err)
+		return 1
+	}
+	filter := ""
+	if *name != "" {
+		w, err := loadWorld(*name, "")
+		if err != nil {
+			fmt.Fprintln(errw, err)
+			return 1
+		}
+		filter = w.Name
+	}
+	entries := board.Top(filter, *top)
+	if len(entries) == 0 {
+		fmt.Fprintln(out, "No rounds recorded yet.")
+		return 0
+	}
+	for i, e := range entries {
+		fmt.Fprintf(out, "%2d. %5d  %d/%d  streak %d  %-18s %s  (%s)\n",
+			i+1, e.Score, e.Correct, e.Asked, e.BestStreak, e.Rank, e.World, e.When.Local().Format("2006-01-02"))
+	}
 	return 0
 }
 
