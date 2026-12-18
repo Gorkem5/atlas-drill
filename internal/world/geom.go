@@ -55,7 +55,8 @@ func ParseCompass(s string) (Compass, bool) {
 }
 
 // Bearing is the 8 point compass direction you'd walk from a to b.
-// North is up the page (towards row 1).
+// North is up the page (towards row 1). Exact sector boundaries (22.5 degrees
+// and friends) round clockwise, so callers that care should avoid them.
 func Bearing(a, b Point) Compass {
 	dx := float64(b.Col - a.Col)
 	dy := float64(a.Row - b.Row) // rows grow downwards
