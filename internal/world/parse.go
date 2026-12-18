@@ -31,8 +31,9 @@ func Parse(r io.Reader) (*World, error) {
 	lineNo := 0
 	inMap := false
 	mapStart := 0
-	var placeLines []int
+	var placeLines, gridLines []int
 
+	// TODO: bufio.Scanner chokes on lines over 64K, fine for hand written maps
 	for sc.Scan() {
 		lineNo++
 		line := strings.TrimRight(sc.Text(), " \t\r")
@@ -46,6 +47,7 @@ func Parse(r io.Reader) (*World, error) {
 				return nil, perr(lineNo, "blank line inside map")
 			}
 			w.Grid = append(w.Grid, []rune(line))
+			gridLines = append(gridLines, lineNo)
 			continue
 		}
 
@@ -121,13 +123,13 @@ func Parse(r io.Reader) (*World, error) {
 		return nil, perr(mapStart, "map is never closed with 'end'")
 	}
 
-	if err := w.validate(placeLines); err != nil {
+	if err := w.validate(placeLines, gridLines); err != nil {
 		return nil, err
 	}
 	return w, nil
 }
 
-func (w *World) validate(placeLines []int) error {
+func (w *World) validate(placeLines, gridLines []int) error {
 	if w.Name == "" {
 		return perr(0, "missing 'world' line")
 	}
@@ -140,11 +142,11 @@ func (w *World) validate(placeLines []int) error {
 	width := len(w.Grid[0])
 	for y, row := range w.Grid {
 		if len(row) != width {
-			return perr(0, "map row %d is %d wide, expected %d", y+1, len(row), width)
+			return perr(gridLines[y], "map row %d is %d wide, expected %d", y+1, len(row), width)
 		}
 		for x, g := range row {
 			if _, ok := w.Terrains[g]; !ok {
-				return perr(0, "map row %d col %d: glyph %q not in legend", y+1, x+1, string(g))
+				return perr(gridLines[y], "map col %d: glyph %q not in legend", x+1, string(g))
 			}
 		}
 	}

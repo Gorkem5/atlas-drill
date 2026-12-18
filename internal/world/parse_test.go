@@ -72,6 +72,26 @@ func TestParseErrors(t *testing.T) {
 	}
 }
 
+func TestRaggedRowLineNumber(t *testing.T) {
+	src := strings.Replace(tiny, "...\nend", "..\nend", 1)
+	_, err := Parse(strings.NewReader(src))
+	pe, ok := err.(*ParseError)
+	if !ok || pe.Line != 7 {
+		t.Fatalf("want error on line 7, got %v", err)
+	}
+}
+
+func TestCRLF(t *testing.T) {
+	src := strings.ReplaceAll(tiny, "\n", "\r\n")
+	w, err := Parse(strings.NewReader(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.Width() != 3 {
+		t.Errorf("width %d", w.Width())
+	}
+}
+
 func TestErrorHasLineNumber(t *testing.T) {
 	_, err := Parse(strings.NewReader("world X\nleague-per-cell abc\n"))
 	pe, ok := err.(*ParseError)
