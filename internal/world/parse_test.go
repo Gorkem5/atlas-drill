@@ -81,6 +81,14 @@ func TestRaggedRowLineNumber(t *testing.T) {
 	}
 }
 
+func TestTooWide(t *testing.T) {
+	row := strings.Repeat(".", MaxCols+1)
+	src := "world Wide\nleague-per-cell 1\nterrain . plain 1\nmap\n" + row + "\nend\n"
+	if _, err := Parse(strings.NewReader(src)); err == nil {
+		t.Fatal("27 columns should be rejected")
+	}
+}
+
 func TestCRLF(t *testing.T) {
 	src := strings.ReplaceAll(tiny, "\n", "\r\n")
 	w, err := Parse(strings.NewReader(src))

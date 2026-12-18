@@ -140,6 +140,9 @@ func (w *World) validate(placeLines, gridLines []int) error {
 		return perr(0, "no map section")
 	}
 	width := len(w.Grid[0])
+	if width > MaxCols {
+		return perr(gridLines[0], "map is %d wide, grid references only go up to %d columns", width, MaxCols)
+	}
 	for y, row := range w.Grid {
 		if len(row) != width {
 			return perr(gridLines[y], "map row %d is %d wide, expected %d", y+1, len(row), width)
