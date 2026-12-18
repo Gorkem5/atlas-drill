@@ -5,6 +5,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/Gorkem5/atlas-drill/internal/world"
 )
@@ -97,13 +98,25 @@ func (q Question) Check(input string) Result {
 		}
 		return textResult(world.Ref(got) == q.Want, q)
 	case WhatIs, Terrain:
-		return textResult(strings.EqualFold(input, q.Want), q)
+		return textResult(squash(input) == squash(q.Want), q)
 	case Distance:
 		return numericResult(q, input, distanceTolerance)
 	case Route:
 		return numericResult(q, input, routeTolerance)
 	}
 	return Result{Feedback: "unknown question kind"}
+}
+
+// squash lowercases and drops everything but letters and digits, so
+// "Orms  cairn" matches "Orm's Cairn".
+func squash(s string) string {
+	var sb strings.Builder
+	for _, r := range strings.ToLower(s) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			sb.WriteRune(r)
+		}
+	}
+	return sb.String()
 }
 
 func textResult(ok bool, q Question) Result {

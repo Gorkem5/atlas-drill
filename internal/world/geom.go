@@ -44,10 +44,14 @@ var compassNames = [...]string{"N", "NE", "E", "SE", "S", "SW", "W", "NW"}
 
 func (c Compass) String() string { return compassNames[c] }
 
+var compassWords = [...]string{"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"}
+
+// ParseCompass takes "NE", "ne", "northeast", "north-east" or "north east".
 func ParseCompass(s string) (Compass, bool) {
-	s = strings.ToUpper(strings.TrimSpace(s))
-	for i, n := range compassNames {
-		if n == s {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.NewReplacer(" ", "", "-", "").Replace(s)
+	for i := range compassNames {
+		if strings.ToLower(compassNames[i]) == s || compassWords[i] == s {
 			return Compass(i), true
 		}
 	}

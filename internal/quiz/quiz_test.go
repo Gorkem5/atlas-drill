@@ -95,6 +95,33 @@ func TestBearingQuestion(t *testing.T) {
 	}
 }
 
+func TestForgivingNames(t *testing.T) {
+	q := Question{Kind: WhatIs, Want: "Orm's Cairn"}
+	for _, a := range []string{"Orm's Cairn", "orms cairn", "  ORMS   CAIRN ", "orm's-cairn"} {
+		if !q.Check(a).Correct {
+			t.Errorf("%q should be accepted", a)
+		}
+	}
+	if q.Check("orm").Correct {
+		t.Error("a prefix is not enough")
+	}
+	if q.Check("").Correct {
+		t.Error("empty answer must not match")
+	}
+}
+
+func TestCompassWords(t *testing.T) {
+	q := Question{Kind: Bearing, Want: "NE"}
+	for _, a := range []string{"ne", "NE", "northeast", "North-East", "north east"} {
+		if !q.Check(a).Correct {
+			t.Errorf("%q should be accepted", a)
+		}
+	}
+	if q.Check("north").Correct || q.Check("east").Correct {
+		t.Error("north or east alone is not northeast")
+	}
+}
+
 func TestNumericPartialCredit(t *testing.T) {
 	q := Question{Kind: Route, WantNum: 40}
 	if r := q.Check("40"); !r.Correct {
