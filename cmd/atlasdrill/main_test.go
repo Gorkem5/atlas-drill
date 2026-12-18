@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -61,12 +63,42 @@ func TestPlayPerfectRun(t *testing.T) {
 			fmt.Fprintln(&script, q.Want)
 		}
 	}
-	code, out, errs := runCmd(t, script.String(), "play", "-n", fmt.Sprint(n), "-seed", fmt.Sprint(seed))
+	board := filepath.Join(t.TempDir(), "scores.json")
+	args := []string{"play", "-n", fmt.Sprint(n), "-seed", fmt.Sprint(seed), "-scores", board}
+	code, out, errs := runCmd(t, script.String(), args...)
 	if code != 0 {
 		t.Fatalf("code %d: %s", code, errs)
 	}
 	if !strings.Contains(out, "6/6 correct") || !strings.Contains(out, "Royal Cartographer") {
 		t.Errorf("unexpected summary:\n%s", out)
+	}
+
+	// it should be on the scoreboard now
+	code, out, _ = runCmd(t, "", "scores", "-scores", board)
+	if code != 0 || !strings.Contains(out, "Royal Cartographer") || !strings.Contains(out, "6/6") {
+		t.Errorf("scores output:\n%s", out)
+	}
+
+	// second, worse round reports no new best
+	code, out, _ = runCmd(t, "wrong\nwrong\nwrong\nwrong\nwrong\nwrong\n", args...)
+	if code != 0 || strings.Contains(out, "New best") {
+		t.Errorf("worse round:\n%s", out)
+	}
+}
+
+func TestScoresEmpty(t *testing.T) {
+	board := filepath.Join(t.TempDir(), "none.json")
+	code, out, _ := runCmd(t, "", "scores", "-scores", board)
+	if code != 0 || !strings.Contains(out, "No rounds") {
+		t.Errorf("code %d out %q", code, out)
+	}
+}
+
+func TestUnfinishedRoundNotSaved(t *testing.T) {
+	board := filepath.Join(t.TempDir(), "scores.json")
+	runCmd(t, "ne\nquit\n", "play", "-n", "5", "-seed", "4", "-scores", board)
+	if _, err := os.Stat(board); err == nil {
+		t.Error("scoreboard file should not exist after an abandoned round")
 	}
 }
 
