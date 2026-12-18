@@ -102,6 +102,8 @@ func (g *Generator) whatIs() (Question, bool) {
 	}, true
 }
 
+// TODO: terrain questions on place cells are fair but a bit mean, the marker
+// sits right next to the glyph. Maybe skip them in an "easy" mode.
 func (g *Generator) terrain() (Question, bool) {
 	pt := world.Point{Col: g.Rng.Intn(g.W.Width()), Row: g.Rng.Intn(g.W.Height())}
 	t := g.W.TerrainAt(pt)

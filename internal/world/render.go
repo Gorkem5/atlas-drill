@@ -8,6 +8,7 @@ import (
 
 // Marker is the character used for the i-th place on a rendered map.
 // 1-9, then A-Z, then '+' if a map is silly big.
+// FIXME: places past the 35th all share '+', the key can't tell them apart.
 func Marker(i int) rune {
 	switch {
 	case i < 9:
