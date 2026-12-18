@@ -134,7 +134,7 @@ func cmdPlay(args []string, in io.Reader, out, errw io.Writer) int {
 		}
 	}
 	if *seed == 0 {
-		*seed = time.Now().UnixNano() % 1000000
+		*seed = time.Now().UnixNano()%1000000 + 1
 	}
 	gen, err := quiz.NewGenerator(w, *seed, kinds)
 	if err != nil {

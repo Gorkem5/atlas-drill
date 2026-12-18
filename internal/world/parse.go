@@ -154,6 +154,7 @@ func (w *World) validate(placeLines, gridLines []int) error {
 		}
 	}
 	seen := map[string]bool{}
+	at := map[Point]string{}
 	for i, p := range w.Places {
 		ln := placeLines[i]
 		if !w.InBounds(p.Pos) {
@@ -162,6 +163,10 @@ func (w *World) validate(placeLines, gridLines []int) error {
 		if w.TerrainAt(p.Pos).Cost == Impassable {
 			return perr(ln, "%s is on impassable terrain", p.Name)
 		}
+		if other, taken := at[p.Pos]; taken {
+			return perr(ln, "%s is on the same cell as %s", p.Name, other)
+		}
+		at[p.Pos] = p.Name
 		key := strings.ToLower(p.Name)
 		if seen[key] {
 			return perr(ln, "duplicate place %q", p.Name)
