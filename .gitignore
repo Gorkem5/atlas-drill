@@ -1,0 +1,20 @@
+# binaries
+/atlasdrill
+/bin/
+*.exe
+*.test
+*.out
+
+# coverage
+coverage.txt
+coverage.html
+*.coverprofile
+cover.out
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# local data
+scores.json
