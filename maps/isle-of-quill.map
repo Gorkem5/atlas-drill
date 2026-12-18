@@ -1,0 +1,28 @@
+world The Isle of Quill
+league-per-cell 2
+
+terrain . meadow 2
+terrain = path 1
+terrain s sand 3
+terrain w woods 3
+terrain ^ crag 7
+terrain ~ sea -
+
+map
+~~~~~~~~~~~~~~
+~~~~ssss~~~~~~
+~~sss..^^s~~~~
+~ss..wwww.^s~~
+~s..=www...ss~
+~s.==..w..sss~
+~~s.=....ss~~~
+~~~ss..sss~~~~
+~~~~~~~~~~~~~~
+end
+
+place Quillhaven 4 4 port
+place Inkwell 3 6 village
+place Blot Rock 7 2 crag
+place Lantern Point 10 5 lighthouse
+place Stannary 8 4 mine
+place Pen Gull 5 7 hamlet

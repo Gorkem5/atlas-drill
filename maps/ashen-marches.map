@@ -1,0 +1,40 @@
+# The Ashen Marches - a coastal frontier, road runs down the west side
+world The Ashen Marches
+league-per-cell 4
+
+# glyph name cost (hours to cross one cell on foot, '-' = impassable)
+terrain . plain 2
+terrain = road 1
+terrain f forest 3
+terrain , marsh 5
+terrain h hills 4
+terrain ^ mountain 8
+terrain ~ sea -
+
+map
+~~~~~~~~~~....hh^^^^
+~~~~~~~~~...hh^^^^^h
+~~~~~~~....ff.hh^^hh
+~~~~~~...ffff..hhh..
+~~~~~..==ffff.....ff
+~~~~..=.....,,,..fff
+~~~..==.....,,,,..ff
+~~...=ffff.,,,,.....
+~~..==ffff....hh....
+~...=....hhh.hh^^...
+~..==...hhh^^^^^^...
+~~.=....hh^^^^^^^~~~
+end
+
+# name col row kind  (col/row are 0-based here, the quiz shows them as A1 style)
+place Harrowgate 7 4 town
+place Saltmouth 4 9 port
+place Greywick 13 3 village
+place Thornholt 10 5 keep
+place Mirewatch 13 6 hamlet
+place Orm's Cairn 12 1 ruin
+place Dunmere 18 7 village
+place Kessel Pass 15 9 pass
+place Lowmark 3 6 hamlet
+place Vael 18 10 town
+place Hollin Lodge 7 8 lodge
