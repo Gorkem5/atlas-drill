@@ -163,7 +163,7 @@ func cmdPlay(args []string, in io.Reader, out, errw io.Writer) int {
 		}
 		res := q.Check(line)
 		pts := sess.Record(res)
-		fmt.Fprintf(out, "  %s (+%d)", res.Feedback, pts)
+		fmt.Fprintf(out, "  %s (+%d)", strings.TrimSpace(res.Feedback), pts)
 		if sess.Streak >= 2 {
 			fmt.Fprintf(out, "  streak x%d", sess.Streak)
 		}
