@@ -29,7 +29,7 @@ Needs Go 1.22 or newer.
 `ref`, `whatis`, `terrain`, `distance`, `route`), `-scores FILE`, `-nosave`.
 While playing, type `map` to see the map again or `quit` to stop.
 
-### Example (excerpt on the Isle of Quill)
+### Example (excerpt on the Isle of Quill, questions picked from different seeds)
 
     [1/3] You stand in Stannary. Which way is Pen Gull? (N, NE, E, SE, S, SW, W, NW)
     > southwest
@@ -50,8 +50,9 @@ and listed under the map without their coordinates, finding them is the point.
 * distance: within 10% counts as correct, further off loses points linearly, nothing past 50% off
 * route: must be exactly the cheapest cost to be "correct", otherwise same partial credit
 * each correct answer in a row adds 10% to the next one, capped at +50%
-* finished rounds are saved to `<your config dir>/atlasdrill/scores.json`;
-  rounds you quit are not
+* finished rounds are saved to `atlasdrill/scores.json` inside your user config
+  dir (`~/.config` on Linux, `~/Library/Application Support` on macOS,
+  `%AppData%` on Windows); rounds you quit are not
 
 ## Map files
 
