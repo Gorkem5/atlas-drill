@@ -40,22 +40,29 @@ func TestCorruptFile(t *testing.T) {
 
 func TestTopAndBest(t *testing.T) {
 	var b Board
-	b.Add(Entry{World: "A", Score: 100})
-	b.Add(Entry{World: "B", Score: 900})
-	b.Add(Entry{World: "A", Score: 300})
-	b.Add(Entry{World: "A", Score: 200})
+	b.Add(Entry{World: "A", Score: 100, Asked: 10})
+	b.Add(Entry{World: "B", Score: 900, Asked: 10})
+	b.Add(Entry{World: "A", Score: 300, Asked: 10})
+	b.Add(Entry{World: "A", Score: 200, Asked: 10})
+	b.Add(Entry{World: "A", Score: 50, Asked: 5})
 
 	top := b.Top("A", 2)
 	if len(top) != 2 || top[0].Score != 300 || top[1].Score != 200 {
 		t.Errorf("top: %+v", top)
 	}
-	if best, ok := b.Best("A"); !ok || best != 300 {
+	if best, ok := b.Best("A", 10); !ok || best != 300 {
 		t.Errorf("best %d %v", best, ok)
 	}
-	if _, ok := b.Best("C"); ok {
+	if best, ok := b.Best("A", 5); !ok || best != 50 {
+		t.Errorf("5 question best %d %v", best, ok)
+	}
+	if _, ok := b.Best("A", 20); ok {
+		t.Error("no 20 question rounds yet")
+	}
+	if _, ok := b.Best("C", 10); ok {
 		t.Error("no entries for C")
 	}
-	if all := b.Top("", 10); len(all) != 4 || all[0].Score != 900 {
+	if all := b.Top("", 10); len(all) != 5 || all[0].Score != 900 {
 		t.Errorf("all worlds: %+v", all)
 	}
 }

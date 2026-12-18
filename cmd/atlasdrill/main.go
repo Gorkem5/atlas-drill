@@ -195,7 +195,7 @@ func saveRound(out, errw io.Writer, path, worldName string, seed int64, sess qui
 		fmt.Fprintf(errw, "can't read %s: %v\n", path, err)
 		return
 	}
-	prev, hadPrev := board.Best(worldName)
+	prev, hadPrev := board.Best(worldName, sess.Asked)
 	board.Add(scores.Entry{
 		World:      worldName,
 		Score:      sess.Total,
@@ -211,7 +211,7 @@ func saveRound(out, errw io.Writer, path, worldName string, seed int64, sess qui
 		return
 	}
 	if hadPrev && sess.Total > prev {
-		fmt.Fprintf(out, "New best for this world! (old best %d)\n", prev)
+		fmt.Fprintf(out, "New best for %d question rounds here! (old best %d)\n", sess.Asked, prev)
 	}
 }
 

@@ -66,11 +66,12 @@ func (b *Board) Save(path string) error {
 	return os.Rename(tmp, path)
 }
 
-// Best returns the highest score for a world and whether there was one.
-func (b *Board) Best(world string) (int, bool) {
+// Best returns the highest score for a world among rounds of the same length
+// (asked questions), and whether there was one.
+func (b *Board) Best(world string, asked int) (int, bool) {
 	best, found := 0, false
 	for _, e := range b.Entries {
-		if e.World == world && (!found || e.Score > best) {
+		if e.World == world && e.Asked == asked && (!found || e.Score > best) {
 			best, found = e.Score, true
 		}
 	}
