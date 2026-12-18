@@ -64,6 +64,7 @@ func TestParseErrors(t *testing.T) {
 		"no end":         strings.Replace(tiny, "end\n", "", 1),
 		"bad directive":  tiny + "bogus 1\n",
 		"duplicate name": tiny + "place oakby 1 0 hamlet\n",
+		"same cell":      tiny + "place Twin 0 0 hamlet\n",
 	}
 	for name, src := range cases {
 		if _, err := Parse(strings.NewReader(src)); err == nil {
