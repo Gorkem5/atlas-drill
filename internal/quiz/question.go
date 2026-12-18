@@ -124,6 +124,10 @@ func numericResult(q Question, input string, tol float64) Result {
 	if err != nil {
 		return Result{Feedback: fmt.Sprintf("expected a number. Answer was %g. %s", q.WantNum, q.Explain)}
 	}
+	if q.WantNum == 0 {
+		// nothing sensible to compare against, only an exact 0 is right
+		return textResult(got == 0, q)
+	}
 	off := math.Abs(got-q.WantNum) / q.WantNum
 	if off <= tol {
 		return Result{Correct: true, Points: fullPoints, Feedback: "correct"}

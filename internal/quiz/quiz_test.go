@@ -3,6 +3,7 @@ package quiz
 import (
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/Gorkem5/atlas-drill/internal/world"
@@ -22,10 +23,40 @@ func loadWorld(t *testing.T, name string) *world.World {
 	return w
 }
 
+func newGen(t *testing.T, w *world.World, seed int64, kinds []Kind) *Generator {
+	t.Helper()
+	g, err := NewGenerator(w, seed, kinds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+func TestTooFewPlaces(t *testing.T) {
+	w := &world.World{Name: "Empty", Places: []world.Place{{Name: "Solo"}}}
+	if _, err := NewGenerator(w, 1, nil); err == nil {
+		t.Fatal("one place should be rejected")
+	}
+}
+
+func TestUnreachableFallsBack(t *testing.T) {
+	src := "world Split\nleague-per-cell 1\nterrain . plain 1\nterrain ~ sea -\nmap\n.~.\nend\n" +
+		"place West 0 0 town\nplace East 2 0 town\n"
+	w, err := world.Parse(strings.NewReader(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := newGen(t, w, 1, []Kind{Route})
+	q := g.Next() // would spin forever without the retry cap
+	if q.Kind != GridRef {
+		t.Errorf("expected fallback grid ref question, got %v", q.Kind)
+	}
+}
+
 func TestSameSeedSameQuestions(t *testing.T) {
 	w := loadWorld(t, "ashen-marches.map")
-	a := NewGenerator(w, 42, nil)
-	b := NewGenerator(w, 42, nil)
+	a := newGen(t, w, 42, nil)
+	b := newGen(t, w, 42, nil)
 	for i := 0; i < 30; i++ {
 		qa, qb := a.Next(), b.Next()
 		if qa != qb {
@@ -37,7 +68,7 @@ func TestSameSeedSameQuestions(t *testing.T) {
 func TestCorrectAnswersScoreFull(t *testing.T) {
 	for _, f := range []string{"ashen-marches.map", "isle-of-quill.map"} {
 		w := loadWorld(t, f)
-		g := NewGenerator(w, 7, nil)
+		g := newGen(t, w, 7, nil)
 		for i := 0; i < 200; i++ {
 			q := g.Next()
 			ans := q.Want
@@ -54,7 +85,7 @@ func TestCorrectAnswersScoreFull(t *testing.T) {
 
 func TestBearingQuestion(t *testing.T) {
 	w := loadWorld(t, "ashen-marches.map")
-	g := NewGenerator(w, 1, []Kind{Bearing})
+	g := newGen(t, w, 1, []Kind{Bearing})
 	q := g.Next()
 	if r := q.Check("zz"); r.Correct || r.Points != 0 {
 		t.Errorf("junk answer: %+v", r)

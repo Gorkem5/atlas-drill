@@ -14,16 +14,24 @@ type Generator struct {
 	Kinds []Kind
 }
 
-func NewGenerator(w *world.World, seed int64, kinds []Kind) *Generator {
+func NewGenerator(w *world.World, seed int64, kinds []Kind) (*Generator, error) {
+	if len(w.Places) < 2 {
+		return nil, fmt.Errorf("%s has %d places, need at least 2 to ask questions", w.Name, len(w.Places))
+	}
 	if len(kinds) == 0 {
 		kinds = AllKinds
 	}
-	return &Generator{W: w, Rng: rand.New(rand.NewSource(seed)), Kinds: kinds}
+	return &Generator{W: w, Rng: rand.New(rand.NewSource(seed)), Kinds: kinds}, nil
 }
 
-// Next builds a question of a random kind. Needs at least two places on the map.
+// maxTries is how many times Next re-rolls before giving up on the chosen kinds.
+const maxTries = 500
+
+// Next builds a question of a random kind. If the kinds asked for keep failing
+// (say route questions on a map where nothing connects) it falls back to a
+// grid reference question rather than spinning forever.
 func (g *Generator) Next() Question {
-	for {
+	for try := 0; try < maxTries; try++ {
 		k := g.Kinds[g.Rng.Intn(len(g.Kinds))]
 		var q Question
 		var ok bool
@@ -45,6 +53,8 @@ func (g *Generator) Next() Question {
 			return q
 		}
 	}
+	q, _ := g.gridRef()
+	return q
 }
 
 func (g *Generator) twoPlaces() (world.Place, world.Place) {
